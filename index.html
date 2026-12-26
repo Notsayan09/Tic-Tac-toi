@@ -17,30 +17,44 @@
             color: #cdd6f4;
             display: flex;
             flex-direction: column;
+            min-height: 100vh;
+            min-height: 100dvh; /* Better height handling on mobile browsers */
+        }
+
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            padding: 20px;
+            width: 100%;
         }
 
         h1 {
-            margin-bottom: 15px;
-            font-size: 2.5rem;
+            margin-bottom: 12px;
+            font-size: clamp(1.8rem, 6vw, 2.5rem);
             letter-spacing: 2px;
+            text-align: center;
         }
 
         #status {
             margin-bottom: 20px;
-            font-size: 1.4rem;
+            font-size: clamp(1.1rem, 4.5vw, 1.4rem);
             font-weight: bold;
             color: #f9e2af;
             min-height: 30px;
+            text-align: center;
         }
 
         .board {
             display: grid;
-            grid-template-columns: repeat(3, 100px);
-            grid-template-rows: repeat(3, 100px);
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
             gap: 10px;
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 1 / 1;
             margin-bottom: 25px;
         }
 
@@ -50,11 +64,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3rem;
+            font-size: clamp(2.2rem, 12vw, 3rem);
             font-weight: bold;
             cursor: pointer;
             transition: background-color 0.2s, transform 0.1s;
             user-select: none;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap box on mobile */
         }
 
         .cell:hover {
@@ -79,8 +94,8 @@
         }
 
         #restartBtn {
-            padding: 12px 24px;
-            font-size: 1.1rem;
+            padding: 12px 28px;
+            font-size: 1.05rem;
             font-weight: bold;
             color: #1e1e2e;
             background-color: #cba6f7;
@@ -88,6 +103,7 @@
             border-radius: 8px;
             cursor: pointer;
             transition: background-color 0.2s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
         }
 
         #restartBtn:hover {
@@ -97,26 +113,59 @@
         #restartBtn:active {
             transform: scale(0.95);
         }
+
+        /* Responsive Footer */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 16px 12px;
+            background-color: #181825;
+            color: #a6adc8;
+            font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+            border-top: 1px solid #313244;
+        }
+
+        footer .heart {
+            color: #f38ba8;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        footer .author {
+            color: #cba6f7;
+            font-weight: 600;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
     </style>
 </head>
 <body>
 
-    <h1>Tic Tac Toe</h1>
-    <div id="status">Player X's Turn</div>
-    
-    <div class="board" id="board">
-        <div class="cell" data-index="0"></div>
-        <div class="cell" data-index="1"></div>
-        <div class="cell" data-index="2"></div>
-        <div class="cell" data-index="3"></div>
-        <div class="cell" data-index="4"></div>
-        <div class="cell" data-index="5"></div>
-        <div class="cell" data-index="6"></div>
-        <div class="cell" data-index="7"></div>
-        <div class="cell" data-index="8"></div>
-    </div>
+    <main class="game-container">
+        <h1>Tic Tac Toe</h1>
+        <div id="status">Player X's Turn</div>
+        
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
 
-    <button id="restartBtn">Restart Game</button>
+        <button id="restartBtn">Restart Game</button>
+    </main>
+
+    <footer>
+        Made with <span class="heart">❤️</span> by <span class="author">Sayan Halder</span>
+    </footer>
 
     <script>
         const cells = document.querySelectorAll('.cell');
@@ -141,7 +190,6 @@
                 return;
             }
 
-            // Update state and UI
             boardState[cellIndex] = currentPlayer;
             clickedCell.textContent = currentPlayer;
             clickedCell.classList.add(currentPlayer.toLowerCase());
@@ -165,7 +213,6 @@
             if (roundWon) {
                 statusText.textContent = `Player ${currentPlayer} Wins! 🎉`;
                 gameActive = false;
-                // Highlight winning cells
                 winningCombo.forEach(index => cells[index].classList.add('win'));
                 return;
             }
@@ -176,7 +223,6 @@
                 return;
             }
 
-            // Switch player
             currentPlayer = currentPlayer === "X" ? "O" : "X";
             statusText.textContent = `Player ${currentPlayer}'s Turn`;
         }
@@ -193,11 +239,9 @@
             });
         }
 
-        // Event Listeners
         cells.forEach(cell => cell.addEventListener('click', handleCellClick));
         restartBtn.addEventListener('click', restartGame);
     </script>
 
 </body>
 </html>
-
